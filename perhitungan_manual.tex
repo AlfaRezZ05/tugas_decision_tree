@@ -662,6 +662,7 @@ if __name__ == "__main__":
 % ============================================================
 % 9. Analisis Perbandingan Perhitungan Manual dan Program
 % ============================================================
+\clearpage
 \section{Analisis Perbandingan Perhitungan Manual dan Program}
 
 Berdasarkan hasil perhitungan manual (Bagian~3--7) dan keluaran program Python \texttt{decision\_tree\_id3.py} (Bagian~8 dan Lampiran), dapat disimpulkan beberapa poin analisis sebagai berikut:
@@ -670,17 +671,18 @@ Berdasarkan hasil perhitungan manual (Bagian~3--7) dan keluaran program Python \
 \centering
 \caption{Perbandingan Hasil Perhitungan Manual dan Program Python}
 \label{tab:perbandingan}
-\small
+\footnotesize
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \rowcolor{headerrow}
 \textbf{Node / Evaluasi} & \textbf{Manual} & \textbf{Program Python} & \textbf{Status} \\
 \midrule
 Root Node (\texttt{Hipertensi}) & $\text{Ent}=0{,}9968$, $\text{Gain}=0{,}0850$ & $\text{Ent}=0{,}9968$, $\text{Gain}=0{,}0850$ & Sesuai \\
-Cabang \texttt{Hipertensi = Ya} (\texttt{Umur}) & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & Sesuai \\
-Cabang \texttt{Hip = Ya, Umur = Tua} (\texttt{Diabetes}) & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & Sesuai \\
-Cabang \texttt{Hipertensi = Tidak} (\texttt{Umur}) & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & Sesuai \\
-Cabang \texttt{Hip = Tidak, Umur = Tua} (\texttt{Diabetes}) & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & Sesuai \\
+Cabang \texttt{Hip=Ya} (\texttt{Umur}) & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & Sesuai \\
+Cabang \texttt{Hip=Ya, Umur=Tua} (\texttt{Diabetes}) & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & Sesuai \\
+Cabang \texttt{Hip=Tidak} (\texttt{Umur}) & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & Sesuai \\
+Cabang \texttt{Hip=Tidak, Umur=Tua} (\texttt{Diabetes}) & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & Sesuai \\
 Jumlah Aturan Keputusan (\textit{Rules}) & 7 aturan & 7 aturan & Sesuai \\
 Akurasi Data Latih & $11/15$ ($73{,}33\%$) & $11/15$ ($73{,}33\%$) & Sesuai \\
 \bottomrule
