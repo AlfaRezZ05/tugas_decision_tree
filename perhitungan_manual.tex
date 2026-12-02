@@ -660,6 +660,41 @@ if __name__ == "__main__":
 \end{lstlisting}
 
 % ============================================================
+% 9. Analisis Perbandingan Perhitungan Manual dan Program
+% ============================================================
+\section{Analisis Perbandingan Perhitungan Manual dan Program}
+
+Berdasarkan hasil perhitungan manual (Bagian~3--7) dan keluaran program Python \texttt{decision\_tree\_id3.py} (Bagian~8 dan Lampiran), dapat disimpulkan beberapa poin analisis sebagai berikut:
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Hasil Perhitungan Manual dan Program Python}
+\label{tab:perbandingan}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\rowcolor{headerrow}
+\textbf{Node / Evaluasi} & \textbf{Manual} & \textbf{Program Python} & \textbf{Status} \\
+\midrule
+Root Node (\texttt{Hipertensi}) & $\text{Ent}=0{,}9968$, $\text{Gain}=0{,}0850$ & $\text{Ent}=0{,}9968$, $\text{Gain}=0{,}0850$ & Sesuai \\
+Cabang \texttt{Hipertensi = Ya} (\texttt{Umur}) & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & $\text{Ent}=0{,}9544$, $\text{Gain}=0{,}2044$ & Sesuai \\
+Cabang \texttt{Hip = Ya, Umur = Tua} (\texttt{Diabetes}) & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & $\text{Ent}=1{,}0000$, $\text{Gain}=0{,}0817$ & Sesuai \\
+Cabang \texttt{Hipertensi = Tidak} (\texttt{Umur}) & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & $\text{Ent}=0{,}8631$, $\text{Gain}=0{,}0760$ & Sesuai \\
+Cabang \texttt{Hip = Tidak, Umur = Tua} (\texttt{Diabetes}) & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & $\text{Ent}=0{,}9183$, $\text{Gain}=0{,}0441$ & Sesuai \\
+Jumlah Aturan Keputusan (\textit{Rules}) & 7 aturan & 7 aturan & Sesuai \\
+Akurasi Data Latih & $11/15$ ($73{,}33\%$) & $11/15$ ($73{,}33\%$) & Sesuai \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+    \item \textbf{Konsistensi Perhitungan dan Struktur Pohon:} Seluruh nilai \textit{Entropy}, \textit{Information Gain}, pemilihan atribut pemecah (\texttt{Hipertensi} sebagai \textit{root}, diikuti \texttt{Umur} dan \texttt{Diabetes}), serta 7 aturan keputusan yang dihasilkan program identik 100\% dengan perhitungan manual hingga 4 angka di belakang koma.
+    \item \textbf{Penanganan Kondisi Seri (\textit{Tie-Breaking}):} Pada cabang \texttt{Hipertensi = Tidak} $\rightarrow$ \texttt{Umur = Tua} $\rightarrow$ \texttt{Diabetes = Negatif} (ID 002 dan 004), jumlah kelas target berimbang (1~Ya dan 1~Tidak) sementara seluruh atribut telah habis. Baik pada perhitungan manual maupun fungsi \texttt{majority\_class()} di program, kondisi seri ini diselesaikan secara konsisten dengan mengikuti kelas mayoritas node \textit{parent} (\texttt{Umur = Tua}: Ya=4, Tidak=2), sehingga menghasilkan prediksi \textbf{Ya}.
+    \item \textbf{Analisis Akurasi ($73{,}33\%$):} Akurasi data latih tidak mencapai $100\%$ bukan karena kelemahan algoritma ID3, melainkan karena sifat dataset yang mengandung 4 kelompok data dengan kombinasi fitur identik tetapi label target berbeda (ID 002 vs 004, 006 vs 012--014, 005 vs 008/015, dan 011 vs 003/007). Dengan demikian, akurasi $11/15$ ($73{,}33\%$) merupakan batas maksimum teoritis (\textit{Bayes optimal}) untuk dataset ini.
+    \item \textbf{Peran Implementasi Program:} Implementasi Python memverifikasi kebenaran perhitungan manual secara objektif, menghilangkan risiko kesalahan aritmetika maupun pembulatan, serta memungkinkan otomatisasi visualisasi pohon keputusan apabila ukuran dataset atau jumlah atribut bertambah.
+\end{enumerate}
+
+% ============================================================
 % Lampiran: Screenshot Hasil Program
 % ============================================================
 \clearpage
