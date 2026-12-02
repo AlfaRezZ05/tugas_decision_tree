@@ -1,0 +1,29 @@
+digraph ID3 {
+  graph [rankdir=TB, fontname="Helvetica", pad="0.3", nodesep="0.45", ranksep="0.65"];
+  node [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box];
+  edge [fontname="Helvetica", fontsize=9, color="#475569"];
+  labelloc="t"; label="Decision Tree ID3 - Dataset Keterangan Stroke (n = 15)"; fontsize=13;
+  N1 [label="Hipertensi\nn=15 (Ya=8, Tidak=7)\nEnt=0.9968 | Gain=0.0850", fillcolor="#EFF6FF", color="#2563EB"];
+  N2 [label="Umur\nn=8 (Ya=3, Tidak=5)\nEnt=0.9544 | Gain=0.2044", fillcolor="#EFF6FF", color="#2563EB"];
+  N3 [label="Stroke: Tidak\nn=1 (Ya=0, Tidak=1)\nEnt=0.0000 (Murni)", fillcolor="#DCFCE7", color="#16A34A"];
+  N2 -> N3 [label=" Dewasa "];
+  N4 [label="Diabetes\nn=6 (Ya=3, Tidak=3)\nEnt=1.0000 | Gain=0.0817", fillcolor="#EFF6FF", color="#2563EB"];
+  N5 [label="Stroke: Ya\nn=3 (Ya=2, Tidak=1)\nEnt=0.9183 (Mayoritas 2/3)", fillcolor="#FEE2E2", color="#DC2626"];
+  N4 -> N5 [label=" Positif "];
+  N6 [label="Stroke: Tidak\nn=3 (Ya=1, Tidak=2)\nEnt=0.9183 (Mayoritas 2/3)", fillcolor="#DCFCE7", color="#16A34A"];
+  N4 -> N6 [label=" Negatif "];
+  N2 -> N4 [label=" Tua "];
+  N7 [label="Stroke: Tidak\nn=1 (Ya=0, Tidak=1)\nEnt=0.0000 (Murni)", fillcolor="#DCFCE7", color="#16A34A"];
+  N2 -> N7 [label=" Muda "];
+  N1 -> N2 [label=" Ya "];
+  N8 [label="Umur\nn=7 (Ya=5, Tidak=2)\nEnt=0.8631 | Gain=0.0760", fillcolor="#EFF6FF", color="#2563EB"];
+  N9 [label="Diabetes\nn=6 (Ya=4, Tidak=2)\nEnt=0.9183 | Gain=0.0441", fillcolor="#EFF6FF", color="#2563EB"];
+  N10 [label="Stroke: Ya\nn=2 (Ya=1, Tidak=1)\nEnt=1.0000 (Seri->Parent)", fillcolor="#FEE2E2", color="#DC2626"];
+  N9 -> N10 [label=" Negatif "];
+  N11 [label="Stroke: Ya\nn=4 (Ya=3, Tidak=1)\nEnt=0.8113 (Mayoritas 3/4)", fillcolor="#FEE2E2", color="#DC2626"];
+  N9 -> N11 [label=" Positif "];
+  N8 -> N9 [label=" Tua "];
+  N12 [label="Stroke: Ya\nn=1 (Ya=1, Tidak=0)\nEnt=0.0000 (Murni)", fillcolor="#FEE2E2", color="#DC2626"];
+  N8 -> N12 [label=" Dewasa "];
+  N1 -> N8 [label=" Tidak "];
+}

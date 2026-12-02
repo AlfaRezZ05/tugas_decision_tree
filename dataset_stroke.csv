@@ -1,0 +1,16 @@
+Id,Umur,Hipertensi,Diabetes,Ket. Stroke
+001,Dewasa,Ya,Positif,Tidak
+002,Tua,Tidak,Negatif,Ya
+003,Tua,Ya,Positif,Ya
+004,Tua,Tidak,Negatif,Tidak
+005,Tua,Ya,Negatif,Ya
+006,Tua,Tidak,Positif,Tidak
+007,Tua,Ya,Positif,Ya
+008,Tua,Ya,Negatif,Tidak
+009,Muda,Ya,Positif,Tidak
+010,Dewasa,Tidak,Negatif,Ya
+011,Tua,Ya,Positif,Tidak
+012,Tua,Tidak,Positif,Ya
+013,Tua,Tidak,Positif,Ya
+014,Tua,Tidak,Positif,Ya
+015,Tua,Ya,Negatif,Tidak

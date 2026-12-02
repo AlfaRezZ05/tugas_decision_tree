@@ -1,0 +1,686 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+% Paket Standar (Siap Pakai di Overleaf - pdfLaTeX)
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+% Warna Kustom
+% ============================================================
+\definecolor{itsblue}{HTML}{1E3A8A}
+\definecolor{nodebg}{HTML}{EFF6FF}
+\definecolor{nodeborder}{HTML}{2563EB}
+\definecolor{leafyabg}{HTML}{FEE2E2}
+\definecolor{leafyaborder}{HTML}{DC2626}
+\definecolor{leafyatext}{HTML}{991B1B}
+\definecolor{leaftidakbg}{HTML}{DCFCE7}
+\definecolor{leaftidakborder}{HTML}{16A34A}
+\definecolor{leaftidaktext}{HTML}{166534}
+\definecolor{headerrow}{HTML}{E2E8F0}
+\definecolor{highlightrow}{HTML}{DBEAFE}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+\definecolor{codekw}{HTML}{1D4ED8}
+\definecolor{codecomment}{HTML}{64748B}
+\definecolor{codestr}{HTML}{047857}
+
+% ============================================================
+% Gaya Kode Python (listings)
+% ============================================================
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekw}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestr},
+    numbers=left,
+    numberstyle=\tiny\color{codecomment},
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    tabsize=4,
+    xleftmargin=12pt,
+    framexleftmargin=8pt,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+% ============================================================
+% Header & Footer
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Tugas 2 Machine Learning -- Decision Tree (ID3)}
+\rhead{\small Perhitungan Manual \& Implementasi Program}
+\cfoot{\small Halaman \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ============================================================
+% Judul & Identitas
+% ============================================================
+\begin{center}
+    {\Large\bfseries\color{itsblue} TUGAS 2 MACHINE LEARNING}\\[4pt]
+    {\large\bfseries Perhitungan Manual dan Implementasi Program Decision Tree (ID3)\\
+    Menggunakan Entropy dan Information Gain}\\[10pt]
+    \rule{\textwidth}{1.2pt}
+\end{center}
+
+\vspace{-4pt}
+\begin{tabular}{@{}ll@{}}
+    \textbf{Nama}           & : [Isi Nama Anda] \\
+    \textbf{NRP}            & : [Isi NRP Anda] \\
+    \textbf{Mata Kuliah}    & : Machine Learning \\
+    \textbf{Topik}          & : Penentuan Root Node, Sub-tree, Decision Tree (Manual \& Python) \\
+\end{tabular}
+
+\vspace{4pt}
+\rule{\textwidth}{0.6pt}
+
+% ============================================================
+% 1. Dataset
+% ============================================================
+\section{Dataset Keterangan Stroke}
+
+Data yang digunakan terdiri dari $N = 15$ kasus dengan 3 atribut prediktor (\texttt{Umur}, \texttt{Hipertensi}, \texttt{Diabetes}) dan 1 atribut target (\texttt{Ket. Stroke}).
+
+\begin{table}[H]
+\centering
+\caption{Dataset Keterangan Stroke ($N = 15$)}
+\label{tab:dataset}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\rowcolor{headerrow}
+\textbf{Id} & \textbf{Umur} & \textbf{Hipertensi} & \textbf{Diabetes} & \textbf{Ket. Stroke} \\
+\midrule
+001 & Dewasa & Ya    & Positif & Tidak \\
+002 & Tua    & Tidak & Negatif & Ya    \\
+003 & Tua    & Ya    & Positif & Ya    \\
+004 & Tua    & Tidak & Negatif & Tidak \\
+005 & Tua    & Ya    & Negatif & Ya    \\
+006 & Tua    & Tidak & Positif & Tidak \\
+007 & Tua    & Ya    & Positif & Ya    \\
+008 & Tua    & Ya    & Negatif & Tidak \\
+009 & Muda   & Ya    & Positif & Tidak \\
+010 & Dewasa & Tidak & Negatif & Ya    \\
+011 & Tua    & Ya    & Positif & Tidak \\
+012 & Tua    & Tidak & Positif & Ya    \\
+013 & Tua    & Tidak & Positif & Ya    \\
+014 & Tua    & Tidak & Positif & Ya    \\
+015 & Tua    & Ya    & Negatif & Tidak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dari Tabel~\ref{tab:dataset}, distribusi kelas target pada keseluruhan data adalah:
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \textbf{Ket. Stroke = Ya}: $8$ kasus (ID: 002, 003, 005, 007, 010, 012, 013, 014)
+    \item \textbf{Ket. Stroke = Tidak}: $7$ kasus (ID: 001, 004, 006, 008, 009, 011, 015)
+\end{itemize}
+
+% ============================================================
+% 2. Rumus yang Digunakan
+% ============================================================
+\section{Rumus yang Digunakan}
+
+Untuk menentukan \textit{Root Node} dan setiap \textit{Sub-tree} pada algoritma \textit{Decision Tree} (ID3), digunakan dua ukuran berikut:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Entropy}:
+    \begin{equation}
+        \text{Entropy}(S) = \sum_{i=1}^{n} -p_i \cdot \log_2(p_i)
+    \end{equation}
+    dengan $S$ = himpunan kasus, $n$ = jumlah partisi/kelas target (\texttt{Ya} dan \texttt{Tidak}), dan $p_i$ = proporsi $S_i$ terhadap $S$.
+
+    \item \textbf{Information Gain}:
+    \begin{equation}
+        \text{Gain}(S, A) = \text{Entropy}(S) - \sum_{v \in \text{Nilai}(A)} \frac{|S_v|}{|S|} \cdot \text{Entropy}(S_v)
+    \end{equation}
+    Atribut dengan nilai \textbf{Gain tertinggi} dipilih sebagai node pemecah (\textit{root} atau \textit{sub-tree}) pada iterasi tersebut.
+\end{enumerate}
+
+% ============================================================
+% 3. Iterasi 1: Menentukan Root Node
+% ============================================================
+\section{Iterasi 1 -- Menentukan Root Node ($N = 15$)}
+
+\subsection{Menghitung Entropy Total}
+\[
+    \text{Entropy}(S) = -\frac{8}{15}\log_2\!\left(\frac{8}{15}\right) - \frac{7}{15}\log_2\!\left(\frac{7}{15}\right)
+    = 0{,}4837 + 0{,}5131 = \mathbf{0{,}9968}
+\]
+
+\subsection{Menghitung Entropy dan Gain Tiap Atribut}
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Atribut Umur}:
+    \begin{align*}
+        \text{Entropy}(\text{Muda}) &= -\frac{0}{1}\log_2\!\left(\frac{0}{1}\right) - \frac{1}{1}\log_2\!\left(\frac{1}{1}\right) = 0{,}0000 \\
+        \text{Entropy}(\text{Dewasa}) &= -\frac{1}{2}\log_2\!\left(\frac{1}{2}\right) - \frac{1}{2}\log_2\!\left(\frac{1}{2}\right) = 1{,}0000 \\
+        \text{Entropy}(\text{Tua}) &= -\frac{7}{12}\log_2\!\left(\frac{7}{12}\right) - \frac{5}{12}\log_2\!\left(\frac{5}{12}\right) = 0{,}4536 + 0{,}5263 = 0{,}9799 \\
+        \text{Gain}(S, \text{Umur}) &= 0{,}9968 - \left[\frac{1}{15}(0) + \frac{2}{15}(1{,}0000) + \frac{12}{15}(0{,}9799)\right] \\
+        &= 0{,}9968 - (0 + 0{,}1333 + 0{,}7839) = \mathbf{0{,}0796}
+    \end{align*}
+
+    \item \textbf{Atribut Hipertensi}:
+    \begin{align*}
+        \text{Entropy}(\text{Ya}) &= -\frac{3}{8}\log_2\!\left(\frac{3}{8}\right) - \frac{5}{8}\log_2\!\left(\frac{5}{8}\right) = 0{,}5306 + 0{,}4238 = 0{,}9544 \\
+        \text{Entropy}(\text{Tidak}) &= -\frac{5}{7}\log_2\!\left(\frac{5}{7}\right) - \frac{2}{7}\log_2\!\left(\frac{2}{7}\right) = 0{,}3467 + 0{,}5164 = 0{,}8631 \\
+        \text{Gain}(S, \text{Hipertensi}) &= 0{,}9968 - \left[\frac{8}{15}(0{,}9544) + \frac{7}{15}(0{,}8631)\right] \\
+        &= 0{,}9968 - (0{,}5090 + 0{,}4028) = \mathbf{0{,}0850}
+    \end{align*}
+
+    \item \textbf{Atribut Diabetes}:
+    \begin{align*}
+        \text{Entropy}(\text{Positif}) &= -\frac{5}{9}\log_2\!\left(\frac{5}{9}\right) - \frac{4}{9}\log_2\!\left(\frac{4}{9}\right) = 0{,}4711 + 0{,}5200 = 0{,}9911 \\
+        \text{Entropy}(\text{Negatif}) &= -\frac{3}{6}\log_2\!\left(\frac{3}{6}\right) - \frac{3}{6}\log_2\!\left(\frac{3}{6}\right) = 1{,}0000 \\
+        \text{Gain}(S, \text{Diabetes}) &= 0{,}9968 - \left[\frac{9}{15}(0{,}9911) + \frac{6}{15}(1{,}0000)\right] \\
+        &= 0{,}9968 - (0{,}5946 + 0{,}4000) = \mathbf{0{,}0021}
+    \end{align*}
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Rekapitulasi Perhitungan Entropy dan Gain pada Root Node}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\rowcolor{headerrow}
+\textbf{Atribut} & \textbf{Nilai} & \textbf{Jumlah} & \textbf{Ya} & \textbf{Tidak} & \textbf{Entropy} & \textbf{Gain} \\
+\midrule
+\textbf{Total} & -- & \textbf{15} & \textbf{8} & \textbf{7} & \textbf{0,9968} & -- \\
+\midrule
+\multirow{3}{*}{Umur} & Muda & 1 & 0 & 1 & 0,0000 & \multirow{3}{*}{0,0796} \\
+ & Dewasa & 2 & 1 & 1 & 1,0000 & \\
+ & Tua & 12 & 7 & 5 & 0,9799 & \\
+\midrule
+\rowcolor{highlightrow}
+ & Ya & 8 & 3 & 5 & 0,9544 & \\
+\rowcolor{highlightrow}
+\multirow{-2}{*}{\textbf{Hipertensi}} & Tidak & 7 & 5 & 2 & 0,8631 & \multirow{-2}{*}{\textbf{0,0850}} \\
+\midrule
+\multirow{2}{*}{Diabetes} & Positif & 9 & 5 & 4 & 0,9911 & \multirow{2}{*}{0,0021} \\
+ & Negatif & 6 & 3 & 3 & 1,0000 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Kesimpulan Iterasi 1:} Atribut dengan nilai Gain tertinggi adalah \textbf{Hipertensi} ($\text{Gain} = 0{,}0850$), sehingga \textbf{Hipertensi} terpilih sebagai \textbf{Root Node} dengan dua cabang: \texttt{Hipertensi = Ya} dan \texttt{Hipertensi = Tidak}.
+
+% ============================================================
+% 4. Iterasi 2: Cabang Hipertensi = Ya
+% ============================================================
+\section{Iterasi 2 -- Sub-tree Cabang \texttt{Hipertensi = Ya} ($N = 8$)}
+
+Subset data pada cabang ini adalah ID \texttt{001, 003, 005, 007, 008, 009, 011, 015} dengan komposisi \textbf{Ya = 3}, \textbf{Tidak = 5}, dan $\text{Entropy} = 0{,}9544$. Atribut tersisa adalah \texttt{Umur} dan \texttt{Diabetes}.
+
+\begin{align*}
+    \text{Gain}(S_{\text{Hip=Ya}}, \text{Umur}) &= 0{,}9544 - \left[\frac{1}{8}(0) + \frac{1}{8}(0) + \frac{6}{8}(1{,}0000)\right] = 0{,}9544 - 0{,}7500 = \mathbf{0{,}2044} \\
+    \text{Gain}(S_{\text{Hip=Ya}}, \text{Diabetes}) &= 0{,}9544 - \left[\frac{5}{8}(0{,}9710) + \frac{3}{8}(0{,}9183)\right] = 0{,}9544 - 0{,}9512 = \mathbf{0{,}0032}
+\end{align*}
+
+\begin{table}[H]
+\centering
+\caption{Perhitungan Entropy dan Gain pada Cabang \texttt{Hipertensi = Ya}}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\rowcolor{headerrow}
+\textbf{Atribut} & \textbf{Nilai} & \textbf{Jumlah} & \textbf{Ya} & \textbf{Tidak} & \textbf{Entropy} & \textbf{Gain} \\
+\midrule
+\textbf{Total} & -- & \textbf{8} & \textbf{3} & \textbf{5} & \textbf{0,9544} & -- \\
+\midrule
+\rowcolor{highlightrow}
+ & Muda & 1 & 0 & 1 & 0,0000 & \\
+\rowcolor{highlightrow}
+ & Dewasa & 1 & 0 & 1 & 0,0000 & \\
+\rowcolor{highlightrow}
+\multirow{-3}{*}{\textbf{Umur}} & Tua & 6 & 3 & 3 & 1,0000 & \multirow{-3}{*}{\textbf{0,2044}} \\
+\midrule
+\multirow{2}{*}{Diabetes} & Positif & 5 & 2 & 3 & 0,9710 & \multirow{2}{*}{0,0032} \\
+ & Negatif & 3 & 1 & 2 & 0,9183 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Kesimpulan Iterasi 2:} Atribut \textbf{Umur} terpilih ($\text{Gain} = 0{,}2044$):
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \texttt{Umur = Muda} (ID 009; Ya=0, Tidak=1; $\text{Entropy} = 0$) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Tidak}.
+    \item \texttt{Umur = Dewasa} (ID 001; Ya=0, Tidak=1; $\text{Entropy} = 0$) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Tidak}.
+    \item \texttt{Umur = Tua} (ID 003, 005, 007, 008, 011, 015; Ya=3, Tidak=3; $\text{Entropy} = 1{,}0000$) $\rightarrow$ lanjut ke Iterasi 2.1.
+\end{itemize}
+
+\subsection{Iterasi 2.1 -- Cabang \texttt{Hipertensi = Ya} $\rightarrow$ \texttt{Umur = Tua} ($N = 6$)}
+
+Atribut tersisa hanya \textbf{Diabetes} ($\text{Entropy}(S) = 1{,}0000$):
+\begin{align*}
+    \text{Entropy}(\text{Positif}) &= -\frac{2}{3}\log_2\!\left(\frac{2}{3}\right) - \frac{1}{3}\log_2\!\left(\frac{1}{3}\right) = 0{,}9183 \\
+    \text{Entropy}(\text{Negatif}) &= -\frac{1}{3}\log_2\!\left(\frac{1}{3}\right) - \frac{2}{3}\log_2\!\left(\frac{2}{3}\right) = 0{,}9183 \\
+    \text{Gain}(\text{Diabetes}) &= 1{,}0000 - \left[\frac{3}{6}(0{,}9183) + \frac{3}{6}(0{,}9183)\right] = \mathbf{0{,}0817}
+\end{align*}
+
+Karena seluruh atribut telah digunakan, penentuan leaf mengikuti \textbf{kelas mayoritas}:
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \texttt{Diabetes = Positif} (ID 003, 007, 011; Ya=2, Tidak=1) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Ya} (mayoritas 2/3).
+    \item \texttt{Diabetes = Negatif} (ID 005, 008, 015; Ya=1, Tidak=2) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Tidak} (mayoritas 2/3).
+\end{itemize}
+
+% ============================================================
+% 5. Iterasi 3: Cabang Hipertensi = Tidak
+% ============================================================
+\section{Iterasi 3 -- Sub-tree Cabang \texttt{Hipertensi = Tidak} ($N = 7$)}
+
+Subset data pada cabang ini adalah ID \texttt{002, 004, 006, 010, 012, 013, 014} dengan komposisi \textbf{Ya = 5}, \textbf{Tidak = 2}, dan $\text{Entropy} = 0{,}8631$. Atribut tersisa adalah \texttt{Umur} dan \texttt{Diabetes} (catatan: tidak ada data \texttt{Umur = Muda} pada subset ini).
+
+\begin{align*}
+    \text{Gain}(S_{\text{Hip=Tidak}}, \text{Umur}) &= 0{,}8631 - \left[\frac{1}{7}(0) + \frac{6}{7}(0{,}9183)\right] = 0{,}8631 - 0{,}7871 = \mathbf{0{,}0760} \\
+    \text{Gain}(S_{\text{Hip=Tidak}}, \text{Diabetes}) &= 0{,}8631 - \left[\frac{4}{7}(0{,}8113) + \frac{3}{7}(0{,}9183)\right] = 0{,}8631 - 0{,}8571 = \mathbf{0{,}0060}
+\end{align*}
+
+\begin{table}[H]
+\centering
+\caption{Perhitungan Entropy dan Gain pada Cabang \texttt{Hipertensi = Tidak}}
+\small
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\rowcolor{headerrow}
+\textbf{Atribut} & \textbf{Nilai} & \textbf{Jumlah} & \textbf{Ya} & \textbf{Tidak} & \textbf{Entropy} & \textbf{Gain} \\
+\midrule
+\textbf{Total} & -- & \textbf{7} & \textbf{5} & \textbf{2} & \textbf{0,8631} & -- \\
+\midrule
+\rowcolor{highlightrow}
+ & Dewasa & 1 & 1 & 0 & 0,0000 & \\
+\rowcolor{highlightrow}
+\multirow{-2}{*}{\textbf{Umur}} & Tua & 6 & 4 & 2 & 0,9183 & \multirow{-2}{*}{\textbf{0,0760}} \\
+\midrule
+\multirow{2}{*}{Diabetes} & Positif & 4 & 3 & 1 & 0,8113 & \multirow{2}{*}{0,0060} \\
+ & Negatif & 3 & 2 & 1 & 0,9183 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Kesimpulan Iterasi 3:} Atribut \textbf{Umur} terpilih ($\text{Gain} = 0{,}0760$):
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \texttt{Umur = Dewasa} (ID 010; Ya=1, Tidak=0; $\text{Entropy} = 0$) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Ya}.
+    \item \texttt{Umur = Tua} (ID 002, 004, 006, 012, 013, 014; Ya=4, Tidak=2; $\text{Entropy} = 0{,}9183$) $\rightarrow$ lanjut ke Iterasi 3.1.
+\end{itemize}
+
+\subsection{Iterasi 3.1 -- Cabang \texttt{Hipertensi = Tidak} $\rightarrow$ \texttt{Umur = Tua} ($N = 6$)}
+
+Atribut tersisa hanya \textbf{Diabetes} ($\text{Entropy}(S) = 0{,}9183$):
+\begin{align*}
+    \text{Entropy}(\text{Positif}) &= -\frac{3}{4}\log_2\!\left(\frac{3}{4}\right) - \frac{1}{4}\log_2\!\left(\frac{1}{4}\right) = 0{,}3113 + 0{,}5000 = 0{,}8113 \\
+    \text{Entropy}(\text{Negatif}) &= -\frac{1}{2}\log_2\!\left(\frac{1}{2}\right) - \frac{1}{2}\log_2\!\left(\frac{1}{2}\right) = 1{,}0000 \\
+    \text{Gain}(\text{Diabetes}) &= 0{,}9183 - \left[\frac{4}{6}(0{,}8113) + \frac{2}{6}(1{,}0000)\right] = 0{,}9183 - 0{,}8742 = \mathbf{0{,}0441}
+\end{align*}
+
+Karena seluruh atribut telah digunakan, penentuan leaf mengikuti \textbf{kelas mayoritas}:
+\begin{itemize}[noitemsep, topsep=2pt]
+    \item \texttt{Diabetes = Positif} (ID 006, 012, 013, 014; Ya=3, Tidak=1) $\rightarrow$ \textbf{Leaf: Ket. Stroke = Ya} (mayoritas 3/4).
+    \item \texttt{Diabetes = Negatif} (ID 002, 004; Ya=1, Tidak=1) $\rightarrow$ terjadi \textbf{seri (1:1)} karena ID 002 dan 004 memiliki nilai fitur identik (\texttt{Tua, Tidak, Negatif}) dengan label berbeda. Mengikuti kelas mayoritas node \textit{parent} (\texttt{Umur = Tua}: Ya=4, Tidak=2), maka ditetapkan \textbf{Leaf: Ket. Stroke = Ya}.
+\end{itemize}
+
+% ============================================================
+% 6. Visualisasi Decision Tree
+% ============================================================
+\section{Hasil Decision Tree}
+
+Berdasarkan seluruh iterasi perhitungan manual di atas, berikut adalah struktur \textit{Decision Tree} yang terbentuk:
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    decision/.style={
+        rectangle, rounded corners=5pt, draw=nodeborder, fill=nodebg, line width=1.1pt,
+        align=center, font=\sffamily\small, inner sep=6pt, minimum width=3.4cm
+    },
+    leafya/.style={
+        rectangle, rounded corners=5pt, draw=leafyaborder, fill=leafyabg, line width=1.1pt,
+        align=center, font=\sffamily\small, inner sep=6pt, minimum width=2.8cm
+    },
+    leaftidak/.style={
+        rectangle, rounded corners=5pt, draw=leaftidakborder, fill=leaftidakbg, line width=1.1pt,
+        align=center, font=\sffamily\small, inner sep=6pt, minimum width=2.8cm
+    },
+    edge label/.style={
+        font=\sffamily\footnotesize\bfseries, fill=white, inner sep=2pt
+    },
+    arrow/.style={->, line width=1pt, draw=black!65}
+]
+
+% Root Node
+\node[decision] (root) at (1.375, 0) {
+    \textbf{\color{itsblue}Hipertensi}\\
+    \scriptsize $n=15$ (Ya=8, Tidak=7)\\
+    \scriptsize $\text{Ent}=0{,}9968 \mid \text{Gain}=0{,}0850$
+};
+
+% Level 1
+\node[decision] (hip_ya) at (-5.5, -3.0) {
+    \textbf{\color{itsblue}Umur}\\
+    \scriptsize $n=8$ (Ya=3, Tidak=5)\\
+    \scriptsize $\text{Ent}=0{,}9544 \mid \text{Gain}=0{,}2044$
+};
+\node[decision] (hip_tidak) at (8.25, -3.0) {
+    \textbf{\color{itsblue}Umur}\\
+    \scriptsize $n=7$ (Ya=5, Tidak=2)\\
+    \scriptsize $\text{Ent}=0{,}8631 \mid \text{Gain}=0{,}0760$
+};
+
+% Level 2 (kiri: Hipertensi = Ya)
+\node[leaftidak] (ya_muda) at (-11.0, -6.2) {
+    \textbf{\color{leaftidaktext}Stroke: Tidak}\\
+    \scriptsize $n=1$ (Ya=0, Tidak=1)\\
+    \scriptsize $\text{Ent}=0{,}0000$ (Murni)
+};
+\node[leaftidak] (ya_dewasa) at (-5.5, -6.2) {
+    \textbf{\color{leaftidaktext}Stroke: Tidak}\\
+    \scriptsize $n=1$ (Ya=0, Tidak=1)\\
+    \scriptsize $\text{Ent}=0{,}0000$ (Murni)
+};
+\node[decision] (ya_tua) at (0.0, -6.2) {
+    \textbf{\color{itsblue}Diabetes}\\
+    \scriptsize $n=6$ (Ya=3, Tidak=3)\\
+    \scriptsize $\text{Ent}=1{,}0000 \mid \text{Gain}=0{,}0817$
+};
+
+% Level 2 (kanan: Hipertensi = Tidak)
+\node[leafya] (tidak_dewasa) at (5.5, -6.2) {
+    \textbf{\color{leafyatext}Stroke: Ya}\\
+    \scriptsize $n=1$ (Ya=1, Tidak=0)\\
+    \scriptsize $\text{Ent}=0{,}0000$ (Murni)
+};
+\node[decision] (tidak_tua) at (11.0, -6.2) {
+    \textbf{\color{itsblue}Diabetes}\\
+    \scriptsize $n=6$ (Ya=4, Tidak=2)\\
+    \scriptsize $\text{Ent}=0{,}9183 \mid \text{Gain}=0{,}0441$
+};
+
+% Level 3 (kiri)
+\node[leafya] (ya_tua_pos) at (-2.75, -9.4) {
+    \textbf{\color{leafyatext}Stroke: Ya}\\
+    \scriptsize $n=3$ (Ya=2, Tidak=1)\\
+    \scriptsize $\text{Ent}=0{,}9183$ (Mayoritas 2/3)
+};
+\node[leaftidak] (ya_tua_neg) at (2.75, -9.4) {
+    \textbf{\color{leaftidaktext}Stroke: Tidak}\\
+    \scriptsize $n=3$ (Ya=1, Tidak=2)\\
+    \scriptsize $\text{Ent}=0{,}9183$ (Mayoritas 2/3)
+};
+
+% Level 3 (kanan)
+\node[leafya] (tidak_tua_pos) at (8.25, -9.4) {
+    \textbf{\color{leafyatext}Stroke: Ya}\\
+    \scriptsize $n=4$ (Ya=3, Tidak=1)\\
+    \scriptsize $\text{Ent}=0{,}8113$ (Mayoritas 3/4)
+};
+\node[leafya] (tidak_tua_neg) at (13.75, -9.4) {
+    \textbf{\color{leafyatext}Stroke: Ya}\\
+    \scriptsize $n=2$ (Ya=1, Tidak=1)\\
+    \scriptsize $\text{Ent}=1{,}0000$ (Seri $\rightarrow$ Parent)
+};
+
+% Edges
+\draw[arrow] (root) -- (hip_ya) node[midway, edge label] {Ya};
+\draw[arrow] (root) -- (hip_tidak) node[midway, edge label] {Tidak};
+
+\draw[arrow] (hip_ya) -- (ya_muda) node[midway, edge label] {Muda};
+\draw[arrow] (hip_ya) -- (ya_dewasa) node[midway, edge label] {Dewasa};
+\draw[arrow] (hip_ya) -- (ya_tua) node[midway, edge label] {Tua};
+
+\draw[arrow] (hip_tidak) -- (tidak_dewasa) node[midway, edge label] {Dewasa};
+\draw[arrow] (hip_tidak) -- (tidak_tua) node[midway, edge label] {Tua};
+
+\draw[arrow] (ya_tua) -- (ya_tua_pos) node[midway, edge label] {Positif};
+\draw[arrow] (ya_tua) -- (ya_tua_neg) node[midway, edge label] {Negatif};
+
+\draw[arrow] (tidak_tua) -- (tidak_tua_pos) node[midway, edge label] {Positif};
+\draw[arrow] (tidak_tua) -- (tidak_tua_neg) node[midway, edge label] {Negatif};
+
+\end{tikzpicture}%
+}
+\caption{Decision Tree Hasil Perhitungan Manual (Algoritma ID3)}
+\label{fig:tree}
+\end{figure}
+
+% ============================================================
+% 7. Aturan Keputusan & Evaluasi
+% ============================================================
+\section{Aturan Keputusan (\textit{Decision Rules})}
+
+Dari Gambar~\ref{fig:tree}, diperoleh 7 aturan keputusan sebagai berikut:
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+    \item \textbf{IF} \texttt{Hipertensi = Ya} \textbf{AND} \texttt{Umur = Muda} \textbf{THEN} \texttt{Ket. Stroke = Tidak} \quad (1/1)
+    \item \textbf{IF} \texttt{Hipertensi = Ya} \textbf{AND} \texttt{Umur = Dewasa} \textbf{THEN} \texttt{Ket. Stroke = Tidak} \quad (1/1)
+    \item \textbf{IF} \texttt{Hipertensi = Ya} \textbf{AND} \texttt{Umur = Tua} \textbf{AND} \texttt{Diabetes = Positif} \textbf{THEN} \texttt{Ket. Stroke = Ya} \quad (2/3)
+    \item \textbf{IF} \texttt{Hipertensi = Ya} \textbf{AND} \texttt{Umur = Tua} \textbf{AND} \texttt{Diabetes = Negatif} \textbf{THEN} \texttt{Ket. Stroke = Tidak} \quad (2/3)
+    \item \textbf{IF} \texttt{Hipertensi = Tidak} \textbf{AND} \texttt{Umur = Dewasa} \textbf{THEN} \texttt{Ket. Stroke = Ya} \quad (1/1)
+    \item \textbf{IF} \texttt{Hipertensi = Tidak} \textbf{AND} \texttt{Umur = Tua} \textbf{AND} \texttt{Diabetes = Positif} \textbf{THEN} \texttt{Ket. Stroke = Ya} \quad (3/4)
+    \item \textbf{IF} \texttt{Hipertensi = Tidak} \textbf{AND} \texttt{Umur = Tua} \textbf{AND} \texttt{Diabetes = Negatif} \textbf{THEN} \texttt{Ket. Stroke = Ya} \quad (1/2, seri -- mayoritas \textit{parent})
+\end{enumerate}
+
+\textbf{Akurasi Data Latih:} $\frac{11}{15} = \mathbf{73{,}33\%}$. Nilai ini merupakan akurasi maksimum teoritis untuk dataset tersebut karena terdapat 4 kelompok baris dengan atribut identik tetapi label target bertolak belakang (ID 002 vs 004, 006 vs 012--014, 005 vs 008/015, dan 011 vs 003/007).
+
+% ============================================================
+% 8. Implementasi Program Python (Algoritma ID3)
+% ============================================================
+\clearpage
+\section{Implementasi Program Python (Algoritma ID3)}
+
+Untuk memverifikasi hasil perhitungan manual di atas secara komputasional, dibuat program Python sederhana (\texttt{decision\_tree\_id3.py}) yang membaca data dari \texttt{dataset\_stroke.csv}, menghitung \textit{Entropy} dan \textit{Information Gain} secara rekursif, mengekstrak aturan keputusan (\textit{decision rules}), menghitung akurasi data latih, serta menghasilkan visualisasi pohon keputusan menggunakan Graphviz (\texttt{dot}).
+
+\begin{lstlisting}[style=pythonstyle, caption={Kode Sumber \texttt{decision\_tree\_id3.py}}, label={lst:id3}]
+"""
+Tugas 2 Machine Learning: Decision Tree (Algoritma ID3 - Entropy & Information Gain)
+Dataset: dataset_stroke.csv (15 data)
+"""
+
+import math
+import subprocess
+from pathlib import Path
+import pandas as pd
+
+TARGET = "Ket. Stroke"
+FEATURES = ["Umur", "Hipertensi", "Diabetes"]
+
+
+def entropy(series: pd.Series) -> float:
+    """Hitung Entropy(S) = sum(-p_i * log2(p_i))."""
+    probs = series.value_counts(normalize=True)
+    val = float(-sum(p * math.log2(p) for p in probs if p > 0))
+    return 0.0 if abs(val) < 1e-12 else val
+
+
+def info_gain(df: pd.DataFrame, attr: str) -> float:
+    """Hitung Information Gain(S, A)."""
+    ent_total = entropy(df[TARGET])
+    weighted_ent = sum(
+        (len(sub) / len(df)) * entropy(sub[TARGET])
+        for _, sub in df.groupby(attr, sort=False)
+    )
+    return ent_total - weighted_ent
+
+
+def majority_class(series: pd.Series, fallback: str = "Ya") -> str:
+    """Kembalikan kelas mayoritas; jika seri, gunakan mayoritas parent."""
+    counts = series.value_counts()
+    if len(counts) > 1 and counts.iloc[0] == counts.iloc[1]:
+        return fallback
+    return str(counts.index[0])
+
+
+def build_id3(
+    df: pd.DataFrame,
+    features: list[str],
+    branch: str = "ROOT",
+    parent_major: str = "Ya",
+    depth: int = 0,
+) -> dict:
+    """Bangun Decision Tree ID3 secara rekursif sambil mencetak proses."""
+    indent = "  " * depth
+    ent = entropy(df[TARGET])
+    ya = int((df[TARGET] == "Ya").sum())
+    tidak = int((df[TARGET] == "Tidak").sum())
+    major = majority_class(df[TARGET], fallback=parent_major)
+
+    print(f"{indent}[{branch}] n={len(df)} (Ya={ya}, Tidak={tidak}), Entropy={ent:.4f}")
+
+    # Kondisi berhenti: node murni atau atribut habis
+    if ent == 0.0 or not features:
+        note = "Murni" if ent == 0.0 else ("Seri->Parent" if ya == tidak else f"Mayoritas {max(ya, tidak)}/{len(df)}")
+        print(f"{indent}  -> LEAF: Ket. Stroke = {major} ({note})")
+        return {"leaf": True, "pred": major, "n": len(df), "ya": ya, "tidak": tidak, "ent": ent, "note": note}
+
+    # Hitung Gain setiap atribut dan pilih yang tertinggi
+    gains = {attr: info_gain(df, attr) for attr in features}
+    for attr, g in gains.items():
+        print(f"{indent}  Gain({attr}) = {g:.4f}")
+
+    best = max(gains, key=gains.get)
+    print(f"{indent}  >>> Split: {best} (Gain = {gains[best]:.4f})")
+
+    remaining = [f for f in features if f != best]
+    children = {}
+    for val, sub in df.groupby(best, sort=False):
+        children[val] = build_id3(sub, remaining, f"{best}={val}", major, depth + 1)
+
+    return {
+        "leaf": False, "attr": best, "gain": gains[best],
+        "n": len(df), "ya": ya, "tidak": tidak, "ent": ent, "children": children,
+    }
+
+
+def predict(node: dict, row: pd.Series) -> str:
+    """Prediksi 1 baris data menggunakan tree hasil ID3."""
+    if node["leaf"]:
+        return node["pred"]
+    val = row[node["attr"]]
+    if val in node["children"]:
+        return predict(node["children"][val], row)
+    return "Ya" if node["ya"] >= node["tidak"] else "Tidak"
+
+
+def extract_rules(node: dict, conds: list[str] | None = None) -> list[str]:
+    """Ekstrak aturan IF-THEN dari Decision Tree."""
+    conds = conds or []
+    if node["leaf"]:
+        return [f"IF {' AND '.join(conds)} THEN Ket. Stroke = {node['pred']} ({node['note']})"]
+    rules = []
+    for val, child in node["children"].items():
+        rules.extend(extract_rules(child, conds + [f"{node['attr']} = {val}"]))
+    return rules
+
+
+def export_png(root: dict, out_dir: Path) -> Path:
+    """Render Decision Tree ke file PNG menggunakan Graphviz (dot)."""
+    lines = [
+        'digraph ID3 {',
+        '  graph [rankdir=TB, fontname="Helvetica", pad="0.3", nodesep="0.45", ranksep="0.65"];',
+        '  node [fontname="Helvetica", fontsize=10, style="filled,rounded", shape=box];',
+        '  edge [fontname="Helvetica", fontsize=9, color="#475569"];',
+        '  labelloc="t"; label="Decision Tree ID3 - Dataset Keterangan Stroke (n = 15)"; fontsize=13;',
+    ]
+    idx = 0
+
+    def add(node: dict) -> str:
+        nonlocal idx
+        idx += 1
+        nid = f"N{idx}"
+        if node["leaf"]:
+            fill, border = ("#FEE2E2", "#DC2626") if node["pred"] == "Ya" else ("#DCFCE7", "#16A34A")
+            lbl = f"Stroke: {node['pred']}\\nn={node['n']} (Ya={node['ya']}, Tidak={node['tidak']})\\nEnt={node['ent']:.4f} ({node['note']})"
+            lines.append(f'  {nid} [label="{lbl}", fillcolor="{fill}", color="{border}"];')
+        else:
+            lbl = f"{node['attr']}\\nn={node['n']} (Ya={node['ya']}, Tidak={node['tidak']})\\nEnt={node['ent']:.4f} | Gain={node['gain']:.4f}"
+            lines.append(f'  {nid} [label="{lbl}", fillcolor="#EFF6FF", color="#2563EB"];')
+            for val, child in node["children"].items():
+                cid = add(child)
+                lines.append(f'  {nid} -> {cid} [label=" {val} "];')
+        return nid
+
+    add(root)
+    lines.append("}")
+
+    dot_path = out_dir / "decision_tree_id3.dot"
+    png_path = out_dir / "decision_tree_id3.png"
+    dot_path.write_text("\n".join(lines), encoding="utf-8")
+    subprocess.run(["dot", "-Tpng", "-Gdpi=200", str(dot_path), "-o", str(png_path)], check=True)
+    return png_path
+
+
+def main() -> None:
+    base_dir = Path(__file__).resolve().parent
+    df = pd.read_csv(base_dir / "dataset_stroke.csv")
+
+    print("=== PROSES PEMBANGUNAN DECISION TREE (ID3) ===")
+    tree = build_id3(df, FEATURES)
+
+    print("\n=== ATURAN KEPUTUSAN (DECISION RULES) ===")
+    for i, rule in enumerate(extract_rules(tree), 1):
+        print(f"{i}. {rule}")
+
+    preds = df.apply(lambda r: predict(tree, r), axis=1)
+    acc = (preds == df[TARGET]).mean() * 100
+    correct = int((preds == df[TARGET]).sum())
+    print(f"\nAkurasi Data Latih : {correct}/{len(df)} ({acc:.2f}%)")
+
+    png_path = export_png(tree, base_dir)
+    print(f"Visualisasi Tree   : {png_path.name}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+% ============================================================
+% Lampiran: Screenshot Hasil Program
+% ============================================================
+\clearpage
+\appendix
+\section{Lampiran: Screenshot Hasil Program}
+
+Berikut merupakan tangkapan layar (\textit{screenshot}) keluaran terminal saat menjalankan \texttt{decision\_tree\_id3.py} serta gambar visualisasi \textit{Decision Tree} yang dihasilkan oleh program. Terlihat bahwa nilai \textit{Entropy}, \textit{Information Gain}, aturan keputusan, dan akurasi data latih ($11/15 = 73{,}33\%$) sepenuhnya konsisten dengan perhitungan manual.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{output_terminal.png}
+    \caption{Screenshot Output Terminal Hasil Eksekusi \texttt{decision\_tree\_id3.py}}
+    \label{fig:output-terminal}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{decision_tree_id3.png}
+    \caption{Visualisasi Decision Tree ID3 yang Dihasilkan Program (\texttt{decision\_tree\_id3.png})}
+    \label{fig:output-tree}
+\end{figure}
+
+\end{document}
+
